@@ -38,15 +38,15 @@ class Box:
 PAGE_BOX = Box(x=0, y=0, width=2481, height=1749)
 HEADER_BOX = Box(x=0, y=0, width=2481, height=337)
 IMAGE_BOX = Box(x=67, y=421, width=1215, height=1215)
-TEXT_BOX = Box(x=1370, y=430, width=940, height=1080)
+TEXT_BOX = Box(x=1370, y=430, width=1091, height=1280)
 
 IMAGE_RADIUS = 180
 TEXT_PADDING = 0
-TITLE_FONT_SIZE = 70
-TITLE_LINE_SPACING = 14
-TITLE_BODY_GAP = 42
-TEXT_FONT_SIZE = 58
-TEXT_LINE_SPACING = 18
+TITLE_FONT_SIZE = 86
+TITLE_LINE_SPACING = 12
+TITLE_BODY_GAP = 36
+TEXT_FONT_SIZE = 72
+TEXT_LINE_SPACING = 16
 
 HEADER_TITLE = "СТАТИЧНАЯ ШАПКА"
 HEADER_SUBTITLE = "замени assets/header.png на финальный макет"
