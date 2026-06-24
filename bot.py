@@ -195,6 +195,40 @@ def ensure_dirs() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
+INVALID_FILENAME_CHARS = '<>:"/\\|?*'
+
+
+def sanitize_filename_part(text: str, max_length: int = 80) -> str:
+    cleaned = "".join(" " if char in INVALID_FILENAME_CHARS else char for char in text)
+    cleaned = " ".join(cleaned.split()).strip().rstrip(".")
+    if len(cleaned) > max_length:
+        cleaned = cleaned[:max_length].rstrip()
+    return cleaned or "без названия"
+
+
+def build_pdf_stem(cards: list[CardDraft]) -> str:
+    titles = [sanitize_filename_part(card.title) for card in cards]
+    if not titles:
+        return "без названия"
+    if len(titles) == 1:
+        return titles[0]
+    return " и ".join(titles)
+
+
+def resolve_pdf_path(cards: list[CardDraft]) -> Path:
+    stem = build_pdf_stem(cards)
+    candidate = OUTPUT_DIR / f"{stem}.pdf"
+    if not candidate.exists():
+        return candidate
+
+    index = 2
+    while True:
+        numbered = OUTPUT_DIR / f"{stem} ({index}).pdf"
+        if not numbered.exists():
+            return numbered
+        index += 1
+
+
 def find_font(bold: bool = False) -> str | None:
     candidates = [
         os.getenv("TEMPLATE_FONT"),
@@ -421,8 +455,8 @@ def render_pdf(cards: list[CardDraft], chat_id: int) -> Path:
     for index, template in enumerate(templates):
         page.paste(template, (0, PAGE_HEIGHT * index))
 
-    preview_path = OUTPUT_DIR / f"template_{chat_id}_{uuid4().hex}.png"
-    pdf_path = preview_path.with_suffix(".pdf")
+    pdf_path = resolve_pdf_path(cards)
+    preview_path = pdf_path.with_suffix(".png")
     page.save(preview_path)
     page.save(pdf_path, "PDF", resolution=PDF_DPI)
     preview_path.unlink(missing_ok=True)

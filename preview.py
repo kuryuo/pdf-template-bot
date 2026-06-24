@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from bot import CardDraft, render_pdf, render_template_image
+from bot import CardDraft, build_pdf_stem, render_pdf, render_template_image
 from template_config import OUTPUT_DIR
 
 
@@ -61,14 +61,12 @@ def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     if args.format == "png":
-        output = args.output or (OUTPUT_DIR / "preview.png")
+        output = args.output or (OUTPUT_DIR / f"{build_pdf_stem([CardDraft(image_path, args.title, text)])}.png")
         render_template_image(image_path, args.title, text).save(output)
     else:
-        output = args.output or (OUTPUT_DIR / "preview.pdf")
-        pdf_path = render_pdf(
-            [CardDraft(image_path=image_path, title=args.title, text=text)],
-            chat_id=0,
-        )
+        cards = [CardDraft(image_path=image_path, title=args.title, text=text)]
+        pdf_path = render_pdf(cards, chat_id=0)
+        output = args.output or pdf_path
         if output != pdf_path:
             output.write_bytes(pdf_path.read_bytes())
             pdf_path.unlink(missing_ok=True)
